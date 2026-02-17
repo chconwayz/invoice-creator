@@ -5,11 +5,13 @@ import { SignupModal } from '@/components/onboarding/SignupModal';
 import { ConfirmTestEmailModal } from '@/components/invoice/ConfirmTestEmailModal';
 import { VoiceRecorder } from '@/components/invoice/VoiceRecorder';
 import { Button } from '@/components/ui/button';
-import { Send, Eye, Download } from 'lucide-react';
+import { Send, Eye, Download, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import Cookies from 'js-cookie';
 import { useInvoiceStore } from '@/lib/store';
+import { useAuthStore, logoutUser, saveInvoice } from '@/lib/auth';
+import { format } from 'date-fns';
 
 export default function Home() {
   const [signupOpen, setSignupOpen] = useState(false);
@@ -23,6 +25,40 @@ export default function Home() {
 
   const { toast } = useToast();
   const { invoice } = useInvoiceStore();
+  const user = useAuthStore((s) => s.user);
+  const setUser = useAuthStore((s) => s.setUser);
+
+  const handleLogout = async () => {
+    await logoutUser();
+    setUser(null);
+    toast({ title: "Logged out", description: "You've been logged out successfully." });
+  };
+
+  const handleSaveAndSend = async () => {
+    try {
+      const invoiceData = {
+        invoiceNumber: invoice.invoiceNumber,
+        date: invoice.date ? format(invoice.date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'),
+        dueDate: invoice.dueDate ? format(invoice.dueDate, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'),
+        fromName: invoice.fromName,
+        fromEmail: invoice.fromEmail,
+        fromAddress: invoice.fromAddress,
+        toName: invoice.toName,
+        toEmail: invoice.toEmail,
+        toAddress: invoice.toAddress,
+        items: invoice.items,
+        notes: invoice.notes,
+        currency: invoice.currency,
+        taxRate: invoice.taxRate,
+        logoUrl: invoice.logoUrl || null,
+        status: 'sent',
+      };
+      await saveInvoice(invoiceData);
+      toast({ title: "Invoice Saved & Sent!", description: "Your invoice has been saved to your account." });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  };
 
   const handleStartTour = () => {
     setTourActive(true);
@@ -49,20 +85,21 @@ export default function Home() {
     setIsTestMode(testMode);
     
     if (testMode) {
-      // Check limits first
       const count = Number(Cookies.get('test_invoice_count') || 0);
-      if (count >= 3) {
+      if (count >= 3 && !user) {
         setLimitReached(true);
         setSignupOpen(true);
         return;
       }
       
-      // If under limit, show confirmation
       setConfirmTestOpen(true);
     } else {
-      // Normal send always requires signup
-      setLimitReached(false);
-      setSignupOpen(true);
+      if (user) {
+        handleSaveAndSend();
+      } else {
+        setLimitReached(false);
+        setSignupOpen(true);
+      }
     }
   };
 
@@ -115,19 +152,22 @@ export default function Home() {
             <span className="font-bold font-heading text-xl tracking-tight hidden sm:inline-block">InvoiceMaker</span>
           </div>
           <div className="flex items-center gap-2 md:gap-4">
-             <Button variant="ghost" size="sm" onClick={() => {
-                localStorage.removeItem("hasSeenWelcome");
-                window.location.reload();
-             }} className="hidden md:flex text-muted-foreground">
-              Reset Welcome
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => handleSendClick(true)} className="hidden sm:flex">
-              <Eye className="w-4 h-4 mr-2" /> Send Test Invoice
-            </Button>
-             <Button variant="ghost" size="sm" onClick={handleDownload} className="flex sm:hidden">
+            {user && (
+              <span className="text-sm text-muted-foreground hidden md:inline" data-testid="text-user-email">{user.email}</span>
+            )}
+            {user ? (
+              <Button variant="ghost" size="sm" onClick={handleLogout} data-testid="button-logout">
+                <LogOut className="w-4 h-4 mr-2" /> Log out
+              </Button>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => handleSendClick(true)} className="hidden sm:flex" data-testid="button-send-test">
+                <Eye className="w-4 h-4 mr-2" /> Send Test Invoice
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={handleDownload} className="flex sm:hidden">
               <Download className="w-4 h-4" />
             </Button>
-            <Button onClick={() => handleSendClick(false)} size="sm" className="font-semibold shadow-lg shadow-primary/20">
+            <Button onClick={() => handleSendClick(false)} size="sm" className="font-semibold shadow-lg shadow-primary/20" data-testid="button-send-invoice">
               <Send className="w-4 h-4 mr-2" /> SEND INVOICE
             </Button>
           </div>

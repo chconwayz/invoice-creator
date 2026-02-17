@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
+import { useEffect } from "react";
+import { fetchCurrentUser, useAuthStore } from "@/lib/auth";
 
 function Router() {
   return (
@@ -16,6 +18,16 @@ function Router() {
 }
 
 function App() {
+  const setUser = useAuthStore((s) => s.setUser);
+  const setLoading = useAuthStore((s) => s.setLoading);
+
+  useEffect(() => {
+    fetchCurrentUser().then((user) => {
+      setUser(user);
+      setLoading(false);
+    });
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
