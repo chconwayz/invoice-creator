@@ -6,15 +6,43 @@ import { Button } from '@/components/ui/button';
 import { Send, Eye, Download } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from "@/hooks/use-toast";
+import Cookies from 'js-cookie';
 
 export default function Home() {
   const [signupOpen, setSignupOpen] = useState(false);
   const [isTestMode, setIsTestMode] = useState(false);
+  const [limitReached, setLimitReached] = useState(false);
   const { toast } = useToast();
 
   const handleSend = (testMode: boolean) => {
     setIsTestMode(testMode);
-    setSignupOpen(true);
+    
+    if (testMode) {
+      const count = Number(Cookies.get('test_invoice_count') || 0);
+      
+      if (count < 3) {
+        // Increment and allow sending without signup
+        Cookies.set('test_invoice_count', (count + 1).toString(), { expires: 365 });
+        const remaining = 2 - count;
+        
+        toast({
+          title: "Test Invoice Sent!",
+          description: `Check your email. You have ${remaining} free test invoice${remaining !== 1 ? 's' : ''} remaining.`,
+          duration: 5000,
+        });
+        
+        // Don't open signup modal for free test invoices
+        return;
+      } else {
+        // Limit reached, force signup
+        setLimitReached(true);
+        setSignupOpen(true);
+      }
+    } else {
+      // Normal send always requires signup
+      setLimitReached(false);
+      setSignupOpen(true);
+    }
   };
 
   const handleDownload = () => {
@@ -28,7 +56,12 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-muted/30">
       <WelcomeModal />
-      <SignupModal open={signupOpen} onOpenChange={setSignupOpen} isTestMode={isTestMode} />
+      <SignupModal 
+        open={signupOpen} 
+        onOpenChange={setSignupOpen} 
+        isTestMode={isTestMode}
+        limitReached={limitReached}
+      />
 
       {/* Navbar */}
       <header className="sticky top-0 z-30 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">

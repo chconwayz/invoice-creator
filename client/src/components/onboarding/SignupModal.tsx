@@ -11,14 +11,16 @@ import { Label } from "@/components/ui/label";
 import { Lock, Mail, CheckCircle } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { FaGoogle, FaApple, FaFacebook } from "react-icons/fa";
 
 interface SignupModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isTestMode?: boolean;
+  limitReached?: boolean;
 }
 
-export function SignupModal({ open, onOpenChange, isTestMode = false }: SignupModalProps) {
+export function SignupModal({ open, onOpenChange, isTestMode = false, limitReached = false }: SignupModalProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { toast } = useToast();
@@ -44,6 +46,17 @@ export function SignupModal({ open, onOpenChange, isTestMode = false }: SignupMo
     }
   };
 
+  const handleSocialLogin = (provider: string) => {
+    // Simulate social login
+    toast({
+      title: `${provider} Login`,
+      description: "Redirecting to authentication provider...",
+    });
+    setTimeout(() => {
+        setStep('success');
+    }, 1500);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[450px]">
@@ -51,14 +64,44 @@ export function SignupModal({ open, onOpenChange, isTestMode = false }: SignupMo
           <>
             <DialogHeader>
               <DialogTitle className="text-2xl font-heading text-center">
-                {isTestMode ? "Send Test Invoice" : "Ready to Send?"}
+                {limitReached 
+                  ? "Free Limit Reached" 
+                  : (isTestMode ? "Send Test Invoice" : "Ready to Send?")}
               </DialogTitle>
               <DialogDescription className="text-center">
-                Create a free account to send unlimited invoices and track payments in one place.
+                {limitReached 
+                  ? "You've used all 3 free test invoices. Create a free account to continue sending unlimited invoices."
+                  : "Create a free account to send unlimited invoices and track payments in one place."}
               </DialogDescription>
             </DialogHeader>
 
-            <form onSubmit={handleSubmit} className="space-y-4 py-4">
+            <div className="grid grid-cols-3 gap-3 py-2">
+              <Button variant="outline" onClick={() => handleSocialLogin('Google')} className="w-full">
+                <FaGoogle className="mr-2 h-4 w-4" />
+                Google
+              </Button>
+              <Button variant="outline" onClick={() => handleSocialLogin('Apple')} className="w-full">
+                <FaApple className="mr-2 h-4 w-4" />
+                Apple
+              </Button>
+              <Button variant="outline" onClick={() => handleSocialLogin('Meta')} className="w-full">
+                <FaFacebook className="mr-2 h-4 w-4" />
+                Meta
+              </Button>
+            </div>
+
+            <div className="relative my-2">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or continue with email
+                </span>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4 py-2">
               <div className="space-y-2">
                 <Label htmlFor="signup-email">Email Address</Label>
                 <div className="relative">
