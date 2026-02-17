@@ -147,14 +147,16 @@ export default function Home() {
               currentStep={tourStep}
               onNextStep={handleNextStep}
               onSkipTour={handleSkipTour}
+              onSend={() => handleSendClick(false)}
+              onSendTest={() => handleSendClick(true)}
             />
             
-            {/* Mobile-only action area */}
-            <div className="lg:hidden pt-8 pb-4">
+            {/* Mobile-only action area - Removed as it's now inside the editor */}
+            {/* <div className="lg:hidden pt-8 pb-4">
                <Button variant="outline" className="w-full mb-4" onClick={() => handleSendClick(true)}>
                 Send Test Invoice
               </Button>
-            </div>
+            </div> */}
           </div>
 
           {/* Preview Side */}

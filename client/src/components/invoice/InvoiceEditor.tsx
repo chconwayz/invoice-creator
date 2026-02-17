@@ -19,9 +19,11 @@ interface InvoiceEditorProps {
   currentStep: number;
   onNextStep: () => void;
   onSkipTour: () => void;
+  onSend: () => void;
+  onSendTest: () => void;
 }
 
-export function InvoiceEditor({ tourActive, currentStep, onNextStep, onSkipTour }: InvoiceEditorProps) {
+export function InvoiceEditor({ tourActive, currentStep, onNextStep, onSkipTour, onSend, onSendTest }: InvoiceEditorProps) {
   const { invoice, updateInvoice, addItem, updateItem, removeItem } = useInvoiceStore();
   
   // Local state for date pickers
@@ -323,6 +325,22 @@ export function InvoiceEditor({ tourActive, currentStep, onNextStep, onSkipTour 
           </div>
         </CardContent>
       </Card>
+
+      <div className="flex flex-col gap-4 pt-4">
+        <Button 
+          size="lg" 
+          className="w-full text-lg h-14 font-bold shadow-lg shadow-primary/20"
+          onClick={onSend}
+        >
+          Send Invoice
+        </Button>
+        <button 
+          onClick={onSendTest}
+          className="text-sm text-muted-foreground hover:text-primary underline decoration-dotted underline-offset-4 text-center"
+        >
+          Send test invoice
+        </button>
+      </div>
 
       {/* Floating Tour Controls */}
       <AnimatePresence>
