@@ -1,0 +1,281 @@
+import { useState } from 'react';
+import { useInvoiceStore } from '@/lib/store';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Plus, Trash2, Calendar as CalendarIcon } from 'lucide-react';
+import { format } from 'date-fns';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+
+export function InvoiceEditor() {
+  const { invoice, updateInvoice, addItem, updateItem, removeItem } = useInvoiceStore();
+  
+  // Local state for date pickers
+  const [dateOpen, setDateOpen] = useState(false);
+  const [dueDateOpen, setDueDateOpen] = useState(false);
+
+  return (
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="text-xl font-heading text-primary">Invoice Details</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="invoiceNumber">Invoice Number</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-2.5 text-muted-foreground text-sm">#</span>
+                <Input
+                  id="invoiceNumber"
+                  value={invoice.invoiceNumber}
+                  onChange={(e) => updateInvoice({ invoiceNumber: e.target.value })}
+                  className="pl-7 font-mono"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Date</Label>
+              <Popover open={dateOpen} onOpenChange={setDateOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !invoice.date && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {invoice.date ? format(invoice.date, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={invoice.date}
+                    onSelect={(date) => {
+                      updateInvoice({ date: date || new Date() });
+                      setDateOpen(false);
+                    }}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Due Date</Label>
+               <Popover open={dueDateOpen} onOpenChange={setDueDateOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !invoice.dueDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {invoice.dueDate ? format(invoice.dueDate, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={invoice.dueDate}
+                    onSelect={(date) => {
+                      updateInvoice({ dueDate: date || new Date() });
+                      setDueDateOpen(false);
+                    }}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-lg font-heading text-primary">From (You)</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="fromName">Business Name</Label>
+              <Input
+                id="fromName"
+                placeholder="Your Business Name"
+                value={invoice.fromName}
+                onChange={(e) => updateInvoice({ fromName: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="fromEmail">Email</Label>
+              <Input
+                id="fromEmail"
+                type="email"
+                placeholder="you@example.com"
+                value={invoice.fromEmail}
+                onChange={(e) => updateInvoice({ fromEmail: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="fromAddress">Address</Label>
+              <Textarea
+                id="fromAddress"
+                placeholder="123 Business St, City, Country"
+                value={invoice.fromAddress}
+                onChange={(e) => updateInvoice({ fromAddress: e.target.value })}
+                rows={3}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-lg font-heading text-primary">To (Client)</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="toName">Client Name</Label>
+              <Input
+                id="toName"
+                placeholder="Client Business Name"
+                value={invoice.toName}
+                onChange={(e) => updateInvoice({ toName: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="toEmail">Email</Label>
+              <Input
+                id="toEmail"
+                type="email"
+                placeholder="client@example.com"
+                value={invoice.toEmail}
+                onChange={(e) => updateInvoice({ toEmail: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="toAddress">Address</Label>
+              <Textarea
+                id="toAddress"
+                placeholder="456 Client Rd, City, Country"
+                value={invoice.toAddress}
+                onChange={(e) => updateInvoice({ toAddress: e.target.value })}
+                rows={3}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-lg font-heading text-primary">Items</CardTitle>
+          <Button onClick={addItem} size="sm" variant="outline" className="gap-2">
+            <Plus className="h-4 w-4" /> Add Item
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {invoice.items.map((item, index) => (
+            <div key={item.id} className="grid grid-cols-12 gap-2 items-end animate-in fade-in slide-in-from-left-2 duration-300" style={{ animationDelay: `${index * 50}ms` }}>
+              <div className="col-span-12 md:col-span-6 space-y-1">
+                <Label className="md:hidden">Description</Label>
+                <Input
+                  placeholder="Item description"
+                  value={item.description}
+                  onChange={(e) => updateItem(item.id, { description: e.target.value })}
+                />
+              </div>
+              <div className="col-span-4 md:col-span-2 space-y-1">
+                <Label className="md:hidden">Qty</Label>
+                <Input
+                  type="number"
+                  placeholder="Qty"
+                  value={item.quantity}
+                  onChange={(e) => updateItem(item.id, { quantity: Number(e.target.value) })}
+                />
+              </div>
+              <div className="col-span-4 md:col-span-3 space-y-1">
+                <Label className="md:hidden">Rate</Label>
+                <Input
+                  type="number"
+                  placeholder="Rate"
+                  value={item.rate}
+                  onChange={(e) => updateItem(item.id, { rate: Number(e.target.value) })}
+                />
+              </div>
+              <div className="col-span-4 md:col-span-1 flex justify-end pb-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={() => removeItem(item.id)}
+                  disabled={invoice.items.length === 1}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="text-lg font-heading text-primary">Additional Details</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="notes">Notes / Terms</Label>
+              <Textarea
+                id="notes"
+                placeholder="Payment terms, bank details, etc."
+                value={invoice.notes}
+                onChange={(e) => updateInvoice({ notes: e.target.value })}
+                rows={4}
+              />
+            </div>
+            <div className="space-y-4">
+               <div className="space-y-2">
+                <Label htmlFor="taxRate">Tax Rate (%)</Label>
+                <Input
+                  id="taxRate"
+                  type="number"
+                  value={invoice.taxRate}
+                  onChange={(e) => updateInvoice({ taxRate: Number(e.target.value) })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="currency">Currency</Label>
+                <select
+                  id="currency"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={invoice.currency}
+                  onChange={(e) => updateInvoice({ currency: e.target.value })}
+                >
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="CAD">CAD ($)</option>
+                  <option value="AUD">AUD ($)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
