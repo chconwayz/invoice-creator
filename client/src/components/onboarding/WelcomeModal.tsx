@@ -76,7 +76,7 @@ export function WelcomeModal() {
 
         <DialogFooter className="sm:justify-center">
           <Button onClick={handleClose} size="lg" className="w-full sm:w-auto font-semibold">
-            Get Started <ArrowRight className="ml-2 w-4 h-4" />
+            Create Your Invoice <ArrowRight className="ml-2 w-4 h-4" />
           </Button>
         </DialogFooter>
       </DialogContent>
