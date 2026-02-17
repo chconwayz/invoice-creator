@@ -2,47 +2,55 @@ import { InvoiceEditor } from '@/components/invoice/InvoiceEditor';
 import { InvoicePreview } from '@/components/invoice/InvoicePreview';
 import { WelcomeModal } from '@/components/onboarding/WelcomeModal';
 import { SignupModal } from '@/components/onboarding/SignupModal';
+import { ConfirmTestEmailModal } from '@/components/invoice/ConfirmTestEmailModal';
 import { Button } from '@/components/ui/button';
 import { Send, Eye, Download } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import Cookies from 'js-cookie';
+import { useInvoiceStore } from '@/lib/store';
 
 export default function Home() {
   const [signupOpen, setSignupOpen] = useState(false);
+  const [confirmTestOpen, setConfirmTestOpen] = useState(false);
   const [isTestMode, setIsTestMode] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
   const { toast } = useToast();
+  const { invoice } = useInvoiceStore();
 
-  const handleSend = (testMode: boolean) => {
+  const handleSendClick = (testMode: boolean) => {
     setIsTestMode(testMode);
     
     if (testMode) {
+      // Check limits first
       const count = Number(Cookies.get('test_invoice_count') || 0);
-      
-      if (count < 3) {
-        // Increment and allow sending without signup
-        Cookies.set('test_invoice_count', (count + 1).toString(), { expires: 365 });
-        const remaining = 2 - count;
-        
-        toast({
-          title: "Test Invoice Sent!",
-          description: `Check your email. You have ${remaining} free test invoice${remaining !== 1 ? 's' : ''} remaining.`,
-          duration: 5000,
-        });
-        
-        // Don't open signup modal for free test invoices
-        return;
-      } else {
-        // Limit reached, force signup
+      if (count >= 3) {
         setLimitReached(true);
         setSignupOpen(true);
+        return;
       }
+      
+      // If under limit, show confirmation
+      setConfirmTestOpen(true);
     } else {
       // Normal send always requires signup
       setLimitReached(false);
       setSignupOpen(true);
     }
+  };
+
+  const processTestSend = () => {
+    const count = Number(Cookies.get('test_invoice_count') || 0);
+    
+    // Increment and allow sending
+    Cookies.set('test_invoice_count', (count + 1).toString(), { expires: 365 });
+    const remaining = 2 - count;
+    
+    toast({
+      title: "Test Invoice Sent!",
+      description: `Check your email. You have ${remaining} free test invoice${remaining !== 1 ? 's' : ''} remaining.`,
+      duration: 5000,
+    });
   };
 
   const handleDownload = () => {
@@ -62,6 +70,12 @@ export default function Home() {
         isTestMode={isTestMode}
         limitReached={limitReached}
       />
+      <ConfirmTestEmailModal 
+        open={confirmTestOpen} 
+        onOpenChange={setConfirmTestOpen} 
+        onConfirm={processTestSend}
+        email={invoice.toEmail}
+      />
 
       {/* Navbar */}
       <header className="sticky top-0 z-30 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -73,13 +87,13 @@ export default function Home() {
             <span className="font-bold font-heading text-xl tracking-tight hidden sm:inline-block">InvoiceMaker</span>
           </div>
           <div className="flex items-center gap-2 md:gap-4">
-            <Button variant="outline" size="sm" onClick={() => handleSend(true)} className="hidden sm:flex">
+            <Button variant="outline" size="sm" onClick={() => handleSendClick(true)} className="hidden sm:flex">
               <Eye className="w-4 h-4 mr-2" /> Send Test Invoice
             </Button>
              <Button variant="ghost" size="sm" onClick={handleDownload} className="flex sm:hidden">
               <Download className="w-4 h-4" />
             </Button>
-            <Button onClick={() => handleSend(false)} size="sm" className="font-semibold shadow-lg shadow-primary/20">
+            <Button onClick={() => handleSendClick(false)} size="sm" className="font-semibold shadow-lg shadow-primary/20">
               <Send className="w-4 h-4 mr-2" /> SEND INVOICE
             </Button>
           </div>
@@ -98,7 +112,7 @@ export default function Home() {
             
             {/* Mobile-only action area */}
             <div className="lg:hidden pt-8 pb-4">
-               <Button variant="outline" className="w-full mb-4" onClick={() => handleSend(true)}>
+               <Button variant="outline" className="w-full mb-4" onClick={() => handleSendClick(true)}>
                 Send Test Invoice
               </Button>
             </div>
