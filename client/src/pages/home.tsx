@@ -89,6 +89,12 @@ export default function Home() {
             <span className="font-bold font-heading text-xl tracking-tight hidden sm:inline-block">InvoiceMaker</span>
           </div>
           <div className="flex items-center gap-2 md:gap-4">
+             <Button variant="ghost" size="sm" onClick={() => {
+                localStorage.removeItem("hasSeenWelcome");
+                window.location.reload();
+             }} className="hidden md:flex text-muted-foreground">
+              Reset Welcome
+            </Button>
             <Button variant="outline" size="sm" onClick={() => handleSendClick(true)} className="hidden sm:flex">
               <Eye className="w-4 h-4 mr-2" /> Send Test Invoice
             </Button>
