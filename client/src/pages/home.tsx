@@ -3,6 +3,7 @@ import { InvoicePreview } from '@/components/invoice/InvoicePreview';
 import { WelcomeModal } from '@/components/onboarding/WelcomeModal';
 import { SignupModal } from '@/components/onboarding/SignupModal';
 import { ConfirmTestEmailModal } from '@/components/invoice/ConfirmTestEmailModal';
+import { VoiceRecorder } from '@/components/invoice/VoiceRecorder';
 import { Button } from '@/components/ui/button';
 import { Send, Eye, Download } from 'lucide-react';
 import { useState } from 'react';
@@ -76,6 +77,7 @@ export default function Home() {
         onConfirm={processTestSend}
         email={invoice.toEmail}
       />
+      <VoiceRecorder />
 
       {/* Navbar */}
       <header className="sticky top-0 z-30 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
