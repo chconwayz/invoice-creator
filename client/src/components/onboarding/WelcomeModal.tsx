@@ -10,7 +10,11 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
 
-export function WelcomeModal() {
+interface WelcomeModalProps {
+  onStartTour: () => void;
+}
+
+export function WelcomeModal({ onStartTour }: WelcomeModalProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -24,9 +28,10 @@ export function WelcomeModal() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleClose = () => {
+  const handleStart = () => {
     setOpen(false);
     localStorage.setItem("hasSeenWelcome", "true");
+    onStartTour();
   };
 
   return (
@@ -75,7 +80,7 @@ export function WelcomeModal() {
         </div>
 
         <DialogFooter className="sm:justify-center">
-          <Button onClick={handleClose} size="lg" className="w-full sm:w-auto font-semibold">
+          <Button onClick={handleStart} size="lg" className="w-full sm:w-auto font-semibold">
             Create Your Invoice <ArrowRight className="ml-2 w-4 h-4" />
           </Button>
         </DialogFooter>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useInvoiceStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,23 +6,61 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Plus, Trash2, Calendar as CalendarIcon } from 'lucide-react';
+import { Plus, Trash2, Calendar as CalendarIcon, ArrowDown, Check } from 'lucide-react';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { LogoUploader } from './LogoUploader';
+import { motion, AnimatePresence } from 'framer-motion';
 
-export function InvoiceEditor() {
+interface InvoiceEditorProps {
+  tourActive: boolean;
+  currentStep: number;
+  onNextStep: () => void;
+  onSkipTour: () => void;
+}
+
+export function InvoiceEditor({ tourActive, currentStep, onNextStep, onSkipTour }: InvoiceEditorProps) {
   const { invoice, updateInvoice, addItem, updateItem, removeItem } = useInvoiceStore();
   
   // Local state for date pickers
   const [dateOpen, setDateOpen] = useState(false);
   const [dueDateOpen, setDueDateOpen] = useState(false);
 
+  // Helper to determine if a section is active during tour
+  const isSectionActive = (stepIndex: number) => {
+    if (!tourActive) return false;
+    return currentStep === stepIndex;
+  };
+
+  // Helper to determine if a section is inactive (dimmed) during tour
+  const isSectionInactive = (stepIndex: number) => {
+    if (!tourActive) return false;
+    return currentStep !== stepIndex;
+  };
+
+  const sectionClasses = (stepIndex: number) => cn(
+    "border-none shadow-sm transition-all duration-500",
+    isSectionActive(stepIndex) ? "ring-2 ring-primary ring-offset-2 z-10 scale-[1.02] bg-white" : "bg-white/50 backdrop-blur-sm",
+    isSectionInactive(stepIndex) && "opacity-40 grayscale-[0.5] blur-[1px] pointer-events-none"
+  );
+
+  // Scroll active section into view
+  useEffect(() => {
+    if (tourActive) {
+      const activeElement = document.getElementById(`tour-step-${currentStep}`);
+      if (activeElement) {
+        activeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, [currentStep, tourActive]);
+
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-24 relative">
+      
+      {/* Step 1: Invoice Details */}
+      <Card id="tour-step-0" className={sectionClasses(0)}>
         <CardHeader>
           <CardTitle className="text-xl font-heading text-primary">Invoice Details</CardTitle>
         </CardHeader>
@@ -109,7 +147,8 @@ export function InvoiceEditor() {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+        {/* Step 2: From Details */}
+        <Card id="tour-step-1" className={sectionClasses(1)}>
           <CardHeader>
             <CardTitle className="text-lg font-heading text-primary">From (You)</CardTitle>
           </CardHeader>
@@ -146,7 +185,8 @@ export function InvoiceEditor() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+        {/* Step 3: Client Details */}
+        <Card id="tour-step-2" className={sectionClasses(2)}>
           <CardHeader>
             <CardTitle className="text-lg font-heading text-primary">To (Client)</CardTitle>
           </CardHeader>
@@ -184,7 +224,8 @@ export function InvoiceEditor() {
         </Card>
       </div>
 
-      <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+      {/* Step 4: Items */}
+      <Card id="tour-step-3" className={sectionClasses(3)}>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-lg font-heading text-primary">Items</CardTitle>
           <Button onClick={addItem} size="sm" variant="outline" className="gap-2">
@@ -236,7 +277,8 @@ export function InvoiceEditor() {
         </CardContent>
       </Card>
 
-      <Card className="border-none shadow-sm bg-white/50 backdrop-blur-sm">
+      {/* Step 5: Additional Details */}
+      <Card id="tour-step-4" className={sectionClasses(4)}>
         <CardHeader>
           <CardTitle className="text-lg font-heading text-primary">Additional Details</CardTitle>
         </CardHeader>
@@ -281,6 +323,32 @@ export function InvoiceEditor() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Floating Tour Controls */}
+      <AnimatePresence>
+        {tourActive && (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none"
+          >
+            <div className="bg-foreground text-background rounded-full px-6 py-3 shadow-xl flex items-center gap-4 pointer-events-auto">
+              <div className="text-sm font-medium">
+                Step {currentStep + 1} of 5
+              </div>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="sm" onClick={onSkipTour} className="text-background/70 hover:text-background hover:bg-white/10 h-8">
+                  Skip
+                </Button>
+                <Button size="sm" onClick={onNextStep} className="bg-primary text-primary-foreground hover:bg-primary/90 h-8">
+                  {currentStep === 4 ? "Finish" : "Next"} <ArrowDown className="ml-2 w-3 h-3" />
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

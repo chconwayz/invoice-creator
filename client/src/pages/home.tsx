@@ -16,8 +16,34 @@ export default function Home() {
   const [confirmTestOpen, setConfirmTestOpen] = useState(false);
   const [isTestMode, setIsTestMode] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
+  
+  // Tour State
+  const [tourActive, setTourActive] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
   const { toast } = useToast();
   const { invoice } = useInvoiceStore();
+
+  const handleStartTour = () => {
+    setTourActive(true);
+    setTourStep(0);
+  };
+
+  const handleNextStep = () => {
+    if (tourStep < 4) {
+      setTourStep(tourStep + 1);
+    } else {
+      setTourActive(false);
+      toast({
+        title: "Tour Completed!",
+        description: "You're ready to create your invoice.",
+      });
+    }
+  };
+
+  const handleSkipTour = () => {
+    setTourActive(false);
+  };
 
   const handleSendClick = (testMode: boolean) => {
     setIsTestMode(testMode);
@@ -64,7 +90,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <WelcomeModal />
+      <WelcomeModal onStartTour={handleStartTour} />
       <SignupModal 
         open={signupOpen} 
         onOpenChange={setSignupOpen} 
@@ -116,7 +142,12 @@ export default function Home() {
               <h2 className="text-xl font-heading font-semibold">Edit Details</h2>
             </div>
             
-            <InvoiceEditor />
+            <InvoiceEditor 
+              tourActive={tourActive}
+              currentStep={tourStep}
+              onNextStep={handleNextStep}
+              onSkipTour={handleSkipTour}
+            />
             
             {/* Mobile-only action area */}
             <div className="lg:hidden pt-8 pb-4">
