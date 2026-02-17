@@ -1,0 +1,21 @@
+{
+  "name": "Free Invoice Maker",
+  "short_name": "InvoiceMaker",
+  "description": "Create professional invoices in seconds. Free, simple, and secure.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
