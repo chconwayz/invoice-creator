@@ -41,7 +41,12 @@ export function InvoicePreview() {
             <h1 className="text-4xl font-bold font-heading text-foreground tracking-tight mb-2">INVOICE</h1>
             <p className="text-muted-foreground font-medium text-lg">#{invoice.invoiceNumber || 'INV-001'}</p>
           </div>
-          <div className="text-right">
+          <div className="text-right flex flex-col items-end">
+             {invoice.logoUrl && (
+              <div className="mb-4 h-16 w-32 relative">
+                <img src={invoice.logoUrl} alt="Logo" className="w-full h-full object-contain object-right" />
+              </div>
+            )}
             <h2 className="font-bold text-xl text-primary mb-1">{invoice.fromName || 'Your Business Name'}</h2>
             <div className="text-muted-foreground text-sm whitespace-pre-wrap max-w-[200px] ml-auto">
               {invoice.fromAddress || 'Your Address'}

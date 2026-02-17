@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { LogoUploader } from './LogoUploader';
 
 export function InvoiceEditor() {
   const { invoice, updateInvoice, addItem, updateItem, removeItem } = useInvoiceStore();
@@ -27,77 +28,81 @@ export function InvoiceEditor() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="invoiceNumber">Invoice Number</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-2.5 text-muted-foreground text-sm">#</span>
-                <Input
-                  id="invoiceNumber"
-                  value={invoice.invoiceNumber}
-                  onChange={(e) => updateInvoice({ invoiceNumber: e.target.value })}
-                  className="pl-7 font-mono"
-                />
+            <div className="order-2 md:order-1 space-y-4">
+               <div className="space-y-2">
+                <Label htmlFor="invoiceNumber">Invoice Number</Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-2.5 text-muted-foreground text-sm">#</span>
+                  <Input
+                    id="invoiceNumber"
+                    value={invoice.invoiceNumber}
+                    onChange={(e) => updateInvoice({ invoiceNumber: e.target.value })}
+                    className="pl-7 font-mono"
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Date</Label>
+                <Popover open={dateOpen} onOpenChange={setDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !invoice.date && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {invoice.date ? format(invoice.date, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={invoice.date}
+                      onSelect={(date) => {
+                        updateInvoice({ date: date || new Date() });
+                        setDateOpen(false);
+                      }}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+               <div className="space-y-2">
+                <Label>Due Date</Label>
+                 <Popover open={dueDateOpen} onOpenChange={setDueDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !invoice.dueDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {invoice.dueDate ? format(invoice.dueDate, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={invoice.dueDate}
+                      onSelect={(date) => {
+                        updateInvoice({ dueDate: date || new Date() });
+                        setDueDateOpen(false);
+                      }}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
-            
-            <div className="space-y-2">
-              <Label>Date</Label>
-              <Popover open={dateOpen} onOpenChange={setDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !invoice.date && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {invoice.date ? format(invoice.date, "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={invoice.date}
-                    onSelect={(date) => {
-                      updateInvoice({ date: date || new Date() });
-                      setDateOpen(false);
-                    }}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Due Date</Label>
-               <Popover open={dueDateOpen} onOpenChange={setDueDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !invoice.dueDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {invoice.dueDate ? format(invoice.dueDate, "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={invoice.dueDate}
-                    onSelect={(date) => {
-                      updateInvoice({ dueDate: date || new Date() });
-                      setDueDateOpen(false);
-                    }}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+            <div className="order-1 md:order-2">
+              <LogoUploader />
             </div>
           </div>
         </CardContent>

@@ -21,6 +21,7 @@ export interface InvoiceData {
   notes: string;
   currency: string;
   taxRate: number;
+  logoUrl?: string;
 }
 
 interface InvoiceStore {
